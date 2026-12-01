@@ -45,6 +45,10 @@
     if (v === null || v === undefined) return '<span class="dim">—</span>';
     return '<span class="' + (v >= 0 ? 'pos' : 'neg') + '">' + pct(v) + '</span>';
   }
+  function peersText(n, category) {
+    if (n === 0) return 'no tokenized ' + esc(category) + ' peers (market median used)';
+    return n + ' tokenized ' + esc(category) + (n === 1 ? ' peer' : ' peers');
+  }
 
   // --- header + stats -------------------------------------------------------
   function renderHeader() {
@@ -219,8 +223,8 @@
       bar('wf-mom', '× momentum', '×' + r.momentum.toFixed(3), v2) +
       bar('wf-age', '× age factor', '×' + r.ageF.toFixed(3), v3) +
       bar('wf-final', 'Implied value', money(v3), v3) +
-      '<p class="wf-note">Category ratio ' + r.ratio.toFixed(3) + ' from ' + r.ratioN +
-      ' tokenized ' + esc(r.category) + ' peers (shrunk toward the market median ' +
+      '<p class="wf-note">Category ratio ' + r.ratio.toFixed(3) + ' from ' +
+      peersText(r.ratioN, r.category) + ' (shrunk toward the market median ' +
       D.overallRatio.toFixed(3) + '). Momentum from ' +
       (r.chg === null ? 'no reported 7-day change (neutral 1.0)' : pct(r.chg) + ' in 7 days, clamped') +
       '. Age factor from ' +
@@ -391,8 +395,8 @@
         '<div class="arith">' + money(e.tvl) + ' TVL × ' + e.ratio.toFixed(3) + ' ratio × ' +
         e.momentum.toFixed(3) + ' momentum × ' + e.ageF.toFixed(3) + ' age = <b>' +
         money(e.implied) + '</b></div>' +
-        '<div class="parts">Ratio from ' + e.ratioN + ' tokenized ' + esc(e.category) +
-        ' peers, shrunk toward the market median ' + D.overallRatio.toFixed(3) +
+        '<div class="parts">Ratio from ' + peersText(e.ratioN, e.category) +
+        ', shrunk toward the market median ' + D.overallRatio.toFixed(3) +
         '. Momentum from ' + (e.chg === null ? 'no reported change' : pct(e.chg) + ' in 7 days') +
         '. Age factor from ' + (e.age === null ? 'no tracking start recorded' : e.age + ' days tracked') + '.</div></div>';
     }).join('');
