@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Radar — Token Launch Radar</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"></div>
+    <div>
+      <h1>Night Radar</h1>
+      <p class="tagline">Token launch radar — every protocol that records no token, ranked by implied launch value</p>
+    </div>
+  </div>
+  <div class="snapline" id="snapline"></div>
+</header>
+
+<section class="stats" id="stats" aria-label="Headline numbers"></section>
+
+<nav class="tabs" id="tabs" aria-label="Views">
+  <button data-view="board" class="tab active">Board · 342</button>
+  <button data-view="momentum" class="tab">Momentum leaders</button>
+  <button data-view="watchlist" class="tab">Watchlist · 40</button>
+  <button data-view="recent" class="tab">Recently listed</button>
+  <button data-view="trading" class="tab">Already trading</button>
+  <button data-view="methodology" class="tab">Methodology</button>
+</nav>
+
+<main>
+  <section id="view-board" class="view">
+    <div class="filters" id="filters">
+      <input id="f-q" type="search" placeholder="Search name or slug…" aria-label="Search">
+      <select id="f-cls" aria-label="Signal class">
+        <option value="">All classes</option>
+        <option value="watchlist">Watchlist (house floor)</option>
+        <option value="independent">Independent pre-token</option>
+        <option value="product">Product-linked</option>
+      </select>
+      <select id="f-cat" aria-label="Category"><option value="">All categories</option></select>
+      <select id="f-chain" aria-label="Chain"><option value="">All chains</option></select>
+      <select id="f-tvl" aria-label="TVL band">
+        <option value="">Any TVL</option>
+        <option value="1e9">≥ $1B</option>
+        <option value="1e8">$100M – $1B</option>
+        <option value="5e7">$50M – $100M</option>
+        <option value="0">&lt; $50M</option>
+      </select>
+      <select id="f-growth" aria-label="7-day growth">
+        <option value="">Any growth</option>
+        <option value="surge">Surging (&gt; +10%)</option>
+        <option value="up">Growing (&gt; 0%)</option>
+        <option value="down">Shrinking (&lt; 0%)</option>
+        <option value="none">No data</option>
+      </select>
+      <select id="f-age" aria-label="Age">
+        <option value="">Any age</option>
+        <option value="young">Tracked ≤ 1 year</option>
+        <option value="mid">1 – 3 years</option>
+        <option value="old">&gt; 3 years</option>
+        <option value="unknown">Age unknown</option>
+      </select>
+      <button id="f-reset" class="ghost">Reset</button>
+      <span class="count" id="f-count"></span>
+    </div>
+    <p class="howto">Ranked by implied launch value = TVL × category ratio × momentum × age factor.
+      <button class="linklike" data-goto="methodology">How the model works</button> ·
+      Classes: <span class="badge b-watchlist">watchlist</span> house floor ·
+      <span class="badge b-independent">independent</span> launch candidate ·
+      <span class="badge b-product">product-linked</span> product of a traded token.
+      Click a row for its detail and farm plan.</p>
+    <div class="tablewrap">
+      <table id="board">
+        <thead><tr id="board-head"></tr></thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="view-detail" class="view hidden">
+    <button class="ghost" id="detail-back">← Back to board</button>
+    <div id="detail"></div>
+  </section>
+
+  <section id="view-momentum" class="view hidden">
+    <h2>Momentum leaders — top 10 this week</h2>
+    <p class="howto">Independent and watchlist protocols ranked by implied value × momentum:
+      where this week's growth is compounding an already-large launch claim. Product-linked
+      protocols are excluded here; they are flagged on the board instead.</p>
+    <div id="momentum" class="cards"></div>
+  </section>
+
+  <section id="view-watchlist" class="view hidden">
+    <h2>The house watchlist — 40 protocols</h2>
+    <p class="howto">The snapshot's own floor: at least $50M TVL, no token recorded, and not a
+      wrapped, staked or bridged product of a token that trades. The board covers all 40;
+      this view isolates them, still ranked by the same model.</p>
+    <div class="tablewrap">
+      <table><thead><tr class="mini-head"></tr></thead><tbody id="watchlist-body"></tbody></table>
+    </div>
+  </section>
+
+  <section id="view-recent" class="view hidden">
+    <h2>Recently listed — tracked within the last year</h2>
+    <p class="howto">Protocols DefiLlama began tracking within 365 days of the snapshot date,
+      newest first. Young protocols carry the smallest age factor in the model; the ones
+      already holding real TVL are the early finds this radar exists to surface.</p>
+    <div class="tablewrap">
+      <table><thead><tr class="mini-head"></tr></thead><tbody id="recent-body"></tbody></table>
+    </div>
+  </section>
+
+  <section id="view-trading" class="view hidden">
+    <h2>Already trading — the comparison set</h2>
+    <p class="howto">Protocols whose token already trades, largest market caps first. They are
+      not launch candidates and never appear on the board; they are here because their
+      market-cap/TVL ratios are the raw material of the value model. The category table
+      below is the exact set of ratios the board uses.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>Protocol</th><th>Symbol</th><th>Category</th>
+          <th class="num">TVL</th><th class="num">Market cap</th><th class="num">mcap / TVL</th>
+        </tr></thead>
+        <tbody id="trading-body"></tbody>
+      </table>
+    </div>
+    <h3>Category ratios used by the model</h3>
+    <p class="howto">Median mcap/TVL of tokenized peers per category, shrunk toward the
+      market-wide median and clamped to [0.02, 3]. “Raw” is the unshrunk median; “n” is
+      how many tokenized protocols with a market cap the category had.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Category</th><th class="num">Ratio used</th><th class="num">Raw median</th><th class="num">n</th></tr></thead>
+        <tbody id="cattable-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="view-methodology" class="view hidden">
+    <h2>Methodology — how the implied value is built</h2>
+    <div class="formula">implied launch value = TVL × category ratio × momentum factor × age factor</div>
+    <div class="method-grid">
+      <div class="method-card">
+        <h3>TVL</h3>
+        <p>The protocol's total value locked in the sealed snapshot, in whole dollars.
+          It is the base every other factor scales: a launch is worth a multiple of
+          what users have already entrusted to the protocol.</p>
+      </div>
+      <div class="method-card">
+        <h3>Category ratio</h3>
+        <p>For each category, the median market-cap/TVL of the snapshot's tokenized
+          protocols in that category that carry a market cap (144 protocols market-wide,
+          median 0.169). Categories with few samples are shrunk toward the market median
+          with weight 4, and every ratio is clamped to [0.02, 3], so a one-protocol
+          category cannot dominate on a fluke. The full table is under
+          <button class="linklike" data-goto="trading">Already trading</button>.</p>
+      </div>
+      <div class="method-card">
+        <h3>Momentum factor</h3>
+        <p>1 + clamp(7-day TVL change, −40%, +60%) / 100. A protocol that grew 60% in a
+          week is worth 1.6× its static figure; one that shrank 40% is worth 0.6×.
+          No reported change means a neutral 1.0. Growth is clamped because a single
+          week of +4,448% (the snapshot's maximum) is noise, not signal.</p>
+      </div>
+      <div class="method-card">
+        <h3>Age factor</h3>
+        <p>0.8 + 0.2 × log<sub>2</sub>(1 + years tracked). One year tracked scores 1.0,
+          three years 1.2, seven years 1.4. The longer a protocol has run with no token
+          recorded, the more launch value is pent up in it. No tracking start recorded
+          means a neutral 1.0, flagged as “age unknown”.</p>
+      </div>
+    </div>
+    <h3>Worked examples — the board's top three</h3>
+    <div id="examples"></div>
+    <h3>What this number is, and is not</h3>
+    <ul class="caveats">
+      <li>“Records no token” is DefiLlama's record, not proof: a protocol here may still
+        have a token its record does not carry. The board says “records no token”, never
+        “has none”.</li>
+      <li>Product-linked rows (bridges, liquid staking, exchanges, versioned products)
+        are ranked by the same model but flagged: part of their value already trades in
+        another form, so their launch claim is weaker than an independent protocol's.</li>
+      <li>The snapshot is frozen at its fetch date and does not move. Implied value is
+        this entry's claim from those frozen figures, not a prediction that a token
+        will launch or a promise of what it would trade at.</li>
+      <li>Farm plans state gas as typical quiet-time costs per chain; a busy hour can
+        cost more. Tiers are $50 / $200 / $1,000 of working capital, never borrowed
+        against the farm position.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Night Radar v3 · Built from the sealed DefiLlama snapshot named above ·
+    342 protocols that record no token, ranked · Implied values are this entry's model
+    output, not financial advice.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
